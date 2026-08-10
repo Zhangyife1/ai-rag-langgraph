@@ -1,8 +1,8 @@
 # AI RAG LangGraph
 
-> 面向 1-2 年 AI 应用工程师的 LangChain + LangGraph 重构版 RAG 项目。
-> 参考实现：[enterprise-rag-system](https://github.com/Zhangyifei1/enterprise-rag-system)（自研版），
-> 本仓库用框架原生能力重写编排、检索、Agent 与流式链路。
+LangChain + LangGraph RAG 项目。
+参考实现：[enterprise-rag-system](https://github.com/Zhangyifei1/enterprise-rag-system)（自研版），
+本仓库用框架原生能力重写编排、检索、Agent 与流式链路。
 
 ## 架构
 
@@ -79,10 +79,3 @@ src/rag_agent/
 ├── agent.py         # RAGAgent 门面（answer / stream）
 └── api.py           # FastAPI 服务
 ```
-
-## 面试要点速记
-
-- 为什么自研稀疏检索 Retriever 与 HybridRetriever：LangChain 1.x 已把 EnsembleRetriever
-  移入 legacy 包，这里用相同思路实现 BaseRetriever 接口（RRF 融合），既保留可控性又符合框架接口；
-- 为什么用 LangGraph：状态显式化、可断点/回放/分支，Agent 工具循环是框架最典型的场景；
-- 为什么保留自研重排 Compressor：LangChain 的扩展点（BaseDocumentCompressor）就是为这类定制设计的。
