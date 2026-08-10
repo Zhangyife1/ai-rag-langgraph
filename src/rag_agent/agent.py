@@ -10,6 +10,7 @@ from .config import Settings, get_settings
 from .compressors import BGERerankCompressor
 from .graph import build_agent_graph, build_rag_graph
 from .llm import build_chat_model, is_real_llm
+from .mcp_client import MCPClientManager
 from .retriever import build_retriever
 from .tools import build_tools
 
@@ -42,11 +43,41 @@ class RAGAgent:
             top_k=self.settings.top_k,
         )
         self.tools = build_tools(self.retriever) if self.settings.tools_enabled else []
+        self.mcp_manager = (
+            MCPClientManager(self.settings.mcp_servers)
+            if self.settings.mcp_servers
+            else None
+        )
+        self.mcp_tools: list = []
         self.agent_graph = (
             build_agent_graph(self.llm, self.tools, max_steps=self.settings.max_agent_steps)
             if is_real_llm(self.llm)
             else None
         )
+
+    def refresh_agent_graph(self) -> None:
+        """（重）构建 Agent 图；本地工具 + 外接 MCP 工具。"""
+        if not is_real_llm(self.llm):
+            self.agent_graph = None
+            return
+        all_tools = list(self.tools) + list(self.mcp_tools)
+        self.agent_graph = build_agent_graph(
+            self.llm, all_tools, max_steps=self.settings.max_agent_steps
+        )
+
+    async def connect_mcp(self) -> None:
+        """连接外接 MCP Server 并刷新 Agent 图。"""
+        if self.mcp_manager is None:
+            return
+        await self.mcp_manager.connect()
+        self.mcp_tools = await self.mcp_manager.get_tools()
+        self.refresh_agent_graph()
+
+    async def close_mcp(self) -> None:
+        if self.mcp_manager is not None:
+            await self.mcp_manager.close()
+            self.mcp_tools = []
+            self.refresh_agent_graph()
 
     async def answer(
         self,
@@ -71,7 +102,10 @@ class RAGAgent:
         result = await self.rag_graph.ainvoke({"question": question})
         return {
             "answer": result["answer"],
-            "sources": [dict(d.metadata) for d in result["docs"]],
+            "sources": [
+                {"content": d.page_content, **dict(d.metadata)}
+                for d in result["docs"]
+            ],
             "context": result.get("context", ""),
             "mode": "rag",
         }

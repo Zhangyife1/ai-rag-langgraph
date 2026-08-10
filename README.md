@@ -64,6 +64,65 @@ pytest tests/ -q
 > 面试演示建议设置 `HF_HUB_OFFLINE=1`（模型已本地缓存时跳过网络检查，避免无谓重试延迟）：
 > PowerShell：`$env:HF_HUB_OFFLINE = "1"`；Linux/macOS：`export HF_HUB_OFFLINE=1`
 
+## MCP 扩展（双方向）
+
+本项目同时实现 MCP 的**客户端**与**服务端**两个方向：
+
+**1. MCP Server（本项目工具对外暴露）**
+
+```bash
+python -m src.rag_agent.mcp_server    # stdio 传输
+```
+
+暴露 `knowledge_search` / `get_order_status` / `calculator` 三个工具，
+任意 MCP 客户端（Claude、其他 Agent 框架）都可以调用。
+
+**2. MCP Client（外接任意 MCP Server）**
+
+`src/rag_agent/mcp_client.py` 把 MCP 工具（JSON Schema）转换为 LangChain
+`StructuredTool`，可注入 LangGraph Agent 的 `ToolNode`：
+
+```python
+from src.rag_agent.mcp_client import MCPClientManager
+
+manager = MCPClientManager({
+    "demo": {"command": "python", "args": ["-m", "src.rag_agent.mcp_server"]}
+})
+await manager.connect()
+tools = await manager.get_tools()     # -> List[BaseTool]
+```
+
+演示（自连自测，无需 LLM Key）：
+
+```bash
+python scripts/demo_mcp.py --tool get_order_status --args "order_id=A1001"
+python scripts/demo_mcp.py --tool calculator --args "expression=12*5+3"
+python scripts/demo_mcp.py --agent --question "帮我查询订单 A1001 的状态"
+```
+
+> `--args` 支持 JSON 或 `key=value` 两种格式；PowerShell 下推荐 `key=value` 避免引号转义问题。
+
+## RAGAS 评测
+
+评测依赖与主环境（langchain 1.x）隔离，使用独立虚拟环境：
+
+```bash
+python -m venv evalvenv
+evalvenv\Scripts\activate
+pip install -r requirements-eval.txt
+
+# 先启动 RAG 服务（另一个终端）
+uvicorn src.rag_agent.api:app --port 8000
+
+# 运行正式评测（12 题，四类问题）
+evalvenv\Scripts\python scripts/evaluate.py \
+  --test-file data/testset_eval.json --api-url http://localhost:8000
+```
+
+评测 LLM 通过环境变量配置（默认复用 `LLM_*`）：`LLM_EVAL_MODEL` /
+`LLM_EVAL_BASE_URL` / `LLM_EVAL_API_KEY`，支持 OpenAI / DeepSeek / 通义等
+OpenAI 兼容接口。报告输出到 `reports/eval/`（已 gitignore，不入库）。
+
 ## 目录
 
 ```

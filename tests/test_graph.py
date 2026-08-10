@@ -73,3 +73,4 @@ async def test_agent_falls_back_to_rag_without_key():
     assert result["mode"] == "rag"
     assert result["answer"]
     assert result["sources"]
+    assert result["sources"][0]["content"].startswith("知识库内容")

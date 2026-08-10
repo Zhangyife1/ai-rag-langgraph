@@ -1,0 +1,8 @@
+# RAGAS 评测依赖（独立虚拟环境，避免与 langchain 1.x 冲突）
+ragas==0.2.15
+langchain==0.3.21
+langchain-community==0.3.19
+langchain-openai==0.3.9
+langchain-core==0.3.57
+datasets==2.21.0
+httpx>=0.26

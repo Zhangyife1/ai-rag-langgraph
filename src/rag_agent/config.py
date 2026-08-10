@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,6 +44,17 @@ class Settings:
 
     tools_enabled: bool = _bool("TOOLS_ENABLED", True)
     max_agent_steps: int = _int("MAX_AGENT_STEPS", 5)
+    mcp_servers: dict = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        raw = os.getenv("MCP_SERVERS_JSON", "")
+        if raw.strip():
+            try:
+                self.mcp_servers = json.loads(raw)
+            except json.JSONDecodeError:
+                self.mcp_servers = {}
+        else:
+            self.mcp_servers = {}
 
     @property
     def has_llm_key(self) -> bool:

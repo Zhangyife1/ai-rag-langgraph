@@ -1,0 +1,98 @@
+[
+  {
+    "question": "什么是RAG技术？",
+    "ground_truth": "RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索与文本生成的技术架构，通过从外部知识库检索相关文档，将检索结果作为上下文输入到大语言模型中，从而生成更准确、更可靠的回答。",
+    "ground_truth_contexts": [
+      "RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索与文本生成的技术架构。它通过从外部知识库检索相关文档，将检索结果作为上下文输入到大语言模型中，从而生成更准确、更可靠的回答。RAG 有效解决了大语言模型的幻觉问题、知识时效性问题和领域知识不足问题。"
+    ],
+    "tags": ["fact"]
+  },
+  {
+    "question": "RAG 解决了大语言模型的哪些问题？",
+    "ground_truth": "RAG 有效解决了大语言模型的幻觉问题、知识时效性问题和领域知识不足问题。",
+    "ground_truth_contexts": [
+      "RAG 有效解决了大语言模型的幻觉问题、知识时效性问题和领域知识不足问题。"
+    ],
+    "tags": ["fact"]
+  },
+  {
+    "question": "本项目使用什么嵌入模型？",
+    "ground_truth": "本项目使用 BAAI/bge-large-zh-v1.5 嵌入模型，输出 1024 维向量，支持中文和英文，查询文本会自动添加 query: 前缀。",
+    "ground_truth_contexts": [
+      "本项目使用 BAAI/bge-large-zh-v1.5 嵌入模型，输出 1024 维向量，支持中文和英文。嵌入模型对查询文本会自动添加 \"query: \" 前缀，这是 BGE 模型的要求。"
+    ],
+    "tags": ["fact"]
+  },
+  {
+    "question": "FAISS 使用什么索引类型？",
+    "ground_truth": "本项目使用 IndexFlatIP 索引，基于内积相似度进行精确检索；由于输入向量已做 L2 归一化，内积等价于余弦相似度。",
+    "ground_truth_contexts": [
+      "FAISS（Facebook AI Similarity Search）是 Facebook 开源的高效向量检索库。本项目使用 IndexFlatIP 索引，基于内积相似度进行精确检索。由于输入向量已做 L2 归一化，内积等价于余弦相似度。"
+    ],
+    "tags": ["fact"]
+  },
+  {
+    "question": "BM25 相比 TF-IDF 做了哪些改进？",
+    "ground_truth": "BM25 基于 TF-IDF 的改进，引入了文档长度归一化和词频饱和函数。",
+    "ground_truth_contexts": [
+      "BM25（Best Matching 25）是信息检索领域最经典的相关性评分算法。它基于 TF-IDF 的改进，引入了文档长度归一化和词频饱和函数。中文文本使用 jieba 分词，英文按空格切分。"
+    ],
+    "tags": ["concept"]
+  },
+  {
+    "question": "混合检索如何融合两路结果？",
+    "ground_truth": "混合检索同时使用 FAISS 稠密向量检索和 BM25 稀疏关键词检索，通过 RRF 或加权融合两路结果，兼顾语义匹配与关键词精确匹配。",
+    "ground_truth_contexts": [
+      "混合检索同时使用 FAISS 稠密向量检索和 BM25 稀疏关键词检索。LangChain 的 EnsembleRetriever 支持按权重融合两路结果，兼顾语义匹配与关键词精确匹配。"
+    ],
+    "tags": ["concept"]
+  },
+  {
+    "question": "为什么重排使用 Cross-Encoder？",
+    "ground_truth": "Cross-Encoder 将 [Query, Document] 拼接后同时输入 Transformer，利用 self-attention 实现深层交互，精度高于 Bi-Encoder，但无法预计算、只能逐对推理，因此作为二阶段精排。",
+    "ground_truth_contexts": [
+      "Cross-Encoder 将 [Query, Document] 拼接后同时输入 Transformer，利用 self-attention 实现深层交互。相比 Bi-Encoder，Cross-Encoder 精度更高但无法预计算，只能逐对推理，因此作为二阶段精排。"
+    ],
+    "tags": ["concept"]
+  },
+  {
+    "question": "RAG 系统的检索流程包含哪些步骤？",
+    "ground_truth": "流程为：用户输入查询 → Query 预处理 → 查询向量化 + 混合检索（FAISS + BM25）→ 重排序（Cross-Encoder）→ 上下文管理与 Prompt 填充 → LLM 生成回答。",
+    "ground_truth_contexts": [
+      "整个 RAG 系统的检索流程如下：1. 用户输入查询 2. Query 预处理（清洗、归一化、关键词提取）3. 查询向量化 + 混合检索（FAISS + BM25）4. 重排序（Cross-Encoder 精排）5. 上下文管理与 Prompt 填充 6. LLM 生成回答"
+    ],
+    "tags": ["howto"]
+  },
+  {
+    "question": "RAGAS 评测包含哪些核心指标？",
+    "ground_truth": "RAGAS 框架的四个核心指标：Faithfulness（忠实度）、Answer Relevancy（回答相关性）、Context Precision（上下文精确率）、Context Recall（上下文召回率）。",
+    "ground_truth_contexts": [
+      "使用 RAGAS 框架进行系统评估，主要指标包括：Faithfulness（忠实度）：回答是否忠于检索到的上下文；Answer Relevancy（回答相关性）：回答与问题的相关程度；Context Precision（上下文精确率）：检索结果中相关文档的比例；Context Recall（上下文召回率）：相关文档被检索到的比例。"
+    ],
+    "tags": ["concept"]
+  },
+  {
+    "question": "退换货政策是什么？",
+    "ground_truth": "用户签收后 7 天内支持无理由退换货，商品需保持完好且不影响二次销售；退换货申请在 App 内提交，审核通过后 48 小时内安排上门取件。",
+    "ground_truth_contexts": [
+      "用户签收后 7 天内支持无理由退换货，商品需保持完好且不影响二次销售。退换货申请请在 App 内提交，审核通过后 48 小时内安排上门取件。"
+    ],
+    "tags": ["howto"]
+  },
+  {
+    "question": "现货商品什么时候发货？",
+    "ground_truth": "现货商品下单后 24 小时内发货，预售商品以页面标注时间为准。",
+    "ground_truth_contexts": [
+      "现货商品下单后 24 小时内发货，预售商品以页面标注时间为准。物流信息更新后系统会自动推送通知。"
+    ],
+    "tags": ["fact"]
+  },
+  {
+    "question": "订单 A1001 当前是什么状态？",
+    "ground_truth": "订单 A1001 已发货，承运商顺丰速运，运单号 SF1234567890，预计 2 天内送达。",
+    "ground_truth_contexts": [
+      "订单 A1001：已发货，承运商顺丰速运，运单号 SF1234567890，预计 2 天内送达。"
+    ],
+    "tags": ["fact"]
+  }
+]

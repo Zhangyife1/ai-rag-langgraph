@@ -28,7 +28,9 @@ class QueryResponse(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.agent = RAGAgent()
+    await app.state.agent.connect_mcp()
     yield
+    await app.state.agent.close_mcp()
 
 
 app = FastAPI(title="AI RAG LangGraph", version="0.1.0", lifespan=lifespan)
@@ -43,6 +45,8 @@ async def health(request: Request):
         "version": "0.1.0",
         "engine": "langgraph",
         "agent_mode": agent.agent_graph is not None,
+        "mcp_connected": agent.mcp_manager.connected if agent.mcp_manager else False,
+        "mcp_tools": len(agent.mcp_tools),
     }
 
 

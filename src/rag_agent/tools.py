@@ -9,20 +9,25 @@ from typing import Any
 from langchain_core.tools import tool
 
 
+def knowledge_search_impl(retriever: Any, query: str) -> str:
+    """知识库检索纯实现（LangChain 工具与 MCP 工具共用）。"""
+    docs = retriever.invoke(query)
+    if not docs:
+        return "知识库中没有找到相关内容。"
+    blocks = []
+    for i, doc in enumerate(docs[:5], 1):
+        source = doc.metadata.get("source", "unknown")
+        blocks.append(f"[{i}]（来源：{source}）\n{doc.page_content}")
+    return "\n\n".join(blocks)
+
+
 def build_knowledge_search(retriever: Any):
-    """创建知识库检索工具（闭包注入检索器）。"""
+    """创建知识库检索 LangChain 工具（闭包注入检索器）。"""
 
     @tool
     def knowledge_search(query: str) -> str:
         """从企业知识库检索与 query 相关的资料，返回带来源的文本片段。"""
-        docs = retriever.invoke(query)
-        if not docs:
-            return "知识库中没有找到相关内容。"
-        blocks = []
-        for i, doc in enumerate(docs[:5], 1):
-            source = doc.metadata.get("source", "unknown")
-            blocks.append(f"[{i}]（来源：{source}）\n{doc.page_content}")
-        return "\n\n".join(blocks)
+        return knowledge_search_impl(retriever, query)
 
     return knowledge_search
 
@@ -37,6 +42,11 @@ _ORDER_DB = {
 @tool
 def get_order_status(order_id: str) -> str:
     """根据订单号查询订单状态。支持 A1001、A1002、A1003 等示例订单。"""
+    return order_status_impl(order_id)
+
+
+def order_status_impl(order_id: str) -> str:
+    """订单查询纯实现。"""
     return _ORDER_DB.get(order_id.upper(), f"未找到订单 {order_id}，请核对订单号。")
 
 
@@ -53,6 +63,11 @@ _OPERATORS = {
 @tool
 def calculator(expression: str) -> str:
     """执行安全的数学计算，例如 '12*5+3' 或 '(10+5)/3'。"""
+    return calculator_impl(expression)
+
+
+def calculator_impl(expression: str) -> str:
+    """计算器纯实现。"""
     try:
         tree = ast.parse(expression, mode="eval")
         result = _safe_eval(tree.body)
