@@ -1,7 +1,7 @@
 # AI RAG LangGraph
 
 LangChain + LangGraph RAG 项目。
-参考实现：[enterprise-rag-system](https://github.com/Zhangyifei1/enterprise-rag-system)（自研版），
+参考实现：[enterprise-rag-system](https://github.com/Zhangyifei1/enterprise-rag-system) 该版本未使用框架，
 本仓库用框架原生能力重写编排、检索、Agent 与流式链路。
 
 ## 架构
@@ -51,8 +51,8 @@ cp .env.example .env   # 填入 LLM_API_KEY（可选，不填走占位模式）
 python scripts/ingest.py
 
 # 2. CLI 演示
-python scripts/demo.py --question "什么是RAG技术？"
-python scripts/demo.py --question "帮我查询订单 A1001 的状态" --mode auto
+python scripts/demo.py --question "什么是xxxxx？"
+python scripts/demo.py --question "帮我查询订单xxxxx的状态" --mode auto
 
 # 3. 启动服务
 uvicorn src.rag_agent.api:app --port 8000
@@ -61,20 +61,19 @@ uvicorn src.rag_agent.api:app --port 8000
 pytest tests/ -q
 ```
 
-> 面试演示建议设置 `HF_HUB_OFFLINE=1`（模型已本地缓存时跳过网络检查，避免无谓重试延迟）：
 > PowerShell：`$env:HF_HUB_OFFLINE = "1"`；Linux/macOS：`export HF_HUB_OFFLINE=1`
 
 ## MCP 扩展（双方向）
 
 本项目同时实现 MCP 的**客户端**与**服务端**两个方向：
 
-**1. MCP Server（本项目工具对外暴露）**
+**1. MCP Server**
 
 ```bash
 python -m src.rag_agent.mcp_server    # stdio 传输
 ```
 
-暴露 `knowledge_search` / `get_order_status` / `calculator` 三个工具，
+`knowledge_search` / `get_order_status` / `calculator` 三个工具，
 任意 MCP 客户端（Claude、其他 Agent 框架）都可以调用。
 
 **2. MCP Client（外接任意 MCP Server）**
@@ -97,7 +96,7 @@ tools = await manager.get_tools()     # -> List[BaseTool]
 ```bash
 python scripts/demo_mcp.py --tool get_order_status --args "order_id=A1001"
 python scripts/demo_mcp.py --tool calculator --args "expression=12*5+3"
-python scripts/demo_mcp.py --agent --question "帮我查询订单 A1001 的状态"
+python scripts/demo_mcp.py --agent --question "帮我查询订单xxxx的状态"
 ```
 
 > `--args` 支持 JSON 或 `key=value` 两种格式；PowerShell 下推荐 `key=value` 避免引号转义问题。
