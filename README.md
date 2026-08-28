@@ -1,7 +1,7 @@
 # AI RAG LangGraph
 
 LangChain + LangGraph RAG 项目。
-参考实现：[enterprise-rag-system](https://github.com/Zhangyifei1/enterprise-rag-system) 该版本未使用框架，
+参考实现：[enterprise-rag-system](https://github.com/Zhangyife1/enterprise-rag-system) 该版本未使用框架，
 本仓库用框架原生能力重写编排、检索、Agent 与流式链路。
 
 ## 架构
